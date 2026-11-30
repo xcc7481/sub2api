@@ -1,5 +1,5 @@
 <template>
-  <AuthLayout>
+  <AuthLayout entry-page="account">
     <div class="space-y-6">
       <!-- Title -->
       <div>
@@ -90,7 +90,7 @@
         <button
           type="submit"
           :disabled="isLoading || (turnstileEnabled && !turnstileToken)"
-          class="btn btn-primary w-full"
+          class="btn btn-primary min-h-11 w-full"
         >
           <svg
             v-if="isLoading"
@@ -120,11 +120,11 @@
 
     <!-- Footer -->
     <template #footer>
-      <p class="text-gray-500 dark:text-dark-400">
+      <p class="text-ui-subdued">
         {{ t('auth.rememberedPassword') }}
         <router-link
           to="/login"
-          class="font-medium text-primary-600 transition-colors hover:text-primary-500 dark:text-primary-400 dark:hover:text-primary-300"
+          class="font-medium text-ui-action transition-colors hover:text-ui-action-hover"
         >
           {{ t('auth.signIn') }}
         </router-link>
