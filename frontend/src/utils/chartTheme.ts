@@ -1,8 +1,9 @@
 /**
- * Unified Apple HIG chart theme tokens for Chart.js visualizations.
- * Harmonizes data series colors and chrome with the cool-neutral Porcelain / Space Black palette
- * while maintaining crisp readability in both light and dark modes.
+ * Shared chart colors for Chart.js.
+ * Series identify models and metrics. Success, warning, and danger stay semantic.
  */
+import { computed, ref } from 'vue'
+import { useMutationObserver } from '@vueuse/core'
 
 export interface EditorialChartPalette {
   text: string
@@ -19,6 +20,10 @@ export interface EditorialChartPalette {
     cacheCreation: string
     cacheRead: string
     cacheHitRate: string
+    success: string
+    warning: string
+    danger: string
+    neutral: string
   }
 }
 
@@ -61,8 +66,21 @@ export function getEditorialChartPalette(isDark: boolean): EditorialChartPalette
       cacheCreation: series[2],
       cacheRead: series[4],
       cacheHitRate: series[3],
+      success: series[1],
+      warning: series[2],
+      danger: series[6],
+      neutral: series[7],
     },
   }
+}
+
+export function useEditorialChartPalette() {
+  const themeRoot = document.documentElement
+  const isDarkMode = ref(themeRoot.classList.contains('dark'))
+  useMutationObserver(themeRoot, () => {
+    isDarkMode.value = themeRoot.classList.contains('dark')
+  }, { attributes: true, attributeFilter: ['class'] })
+  return computed(() => getEditorialChartPalette(isDarkMode.value))
 }
 
 export function getEditorialChartFontFamily(): string {

@@ -56,7 +56,7 @@ function mountHome(settings: Record<string, unknown> = {}) {
 }
 
 function compactDestination(wrapper: ReturnType<typeof mountHome>) {
-  return wrapper.get('[data-testid="compact-home"]').findComponent(RouterLinkStub).props('to')
+  return wrapper.get('[data-testid="compact-home"] main').findComponent(RouterLinkStub).props('to')
 }
 
 function modelPlazaDestination(wrapper: ReturnType<typeof mountHome>) {
@@ -74,7 +74,11 @@ describe('HomeView compact mode', () => {
     authStore.checkAuth.mockClear()
     appStore.fetchPublicSettings.mockClear()
     localStorage.clear()
-    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false } as MediaQueryList)
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as MediaQueryList)
   })
 
   it('renders custom HTML ahead of compact mode', () => {
@@ -108,8 +112,11 @@ describe('HomeView compact mode', () => {
     const wrapper = mountHome(settings)
 
     expect(wrapper.find('[data-testid="compact-home"]').exists()).toBe(false)
-    expect(wrapper.get('figure figcaption').text()).toBe('home.apiExample')
-    expect(wrapper.get('figure').text()).toContain('/v1/messages')
+    expect(wrapper.get('.desk-hero picture img').exists()).toBe(true)
+    expect(wrapper.get('#api-examples').text()).toContain('Claude Code')
+    expect(wrapper.get('#pricing').exists()).toBe(true)
+    expect(wrapper.get('.desk-record-heading').text()).toContain('home.desk.sample')
+    expect(wrapper.get('#quickstart').exists()).toBe(true)
     expect(wrapper.get('footer').text()).toContain('home.footer.allRightsReserved')
     expect(wrapper.get('footer').find('a').exists()).toBe(false)
   })
@@ -185,20 +192,94 @@ describe('HomeView compact mode', () => {
     expect(modelPlazaDestination(wrapper)).toBeUndefined()
   })
 
+  it.each([
+    [true, false, false, false, '/register'],
+    [false, false, false, false, '/login'],
+    [true, true, false, false, '/login'],
+    [true, false, true, false, '/dashboard'],
+    [true, false, true, true, '/admin/dashboard'],
+  ] as const)('resolves both entry actions for register=%s backend=%s signedIn=%s admin=%s', (registration, backend, signedIn, admin, to) => {
+    authStore.isAuthenticated = signedIn
+    authStore.isAdmin = admin
+    const wrapper = mountHome({ registration_enabled: registration, backend_mode_enabled: backend })
+    for (const section of ['.desk-actions', '#quickstart .desk-finish']) {
+      expect(wrapper.get(section).getComponent(RouterLinkStub).props('to')).toBe(to)
+    }
+  })
+
+  it('carries all three tutorial quantities into the itemized receipt', async () => {
+    const wrapper = mountHome({ model_plaza_enabled: false })
+    expect(wrapper.get('.cost-total output').text()).toBe('$0.010400')
+    await wrapper.get('#qty-generated').setValue(620)
+    expect(wrapper.get('.cost-total output').text()).toBe('$0.010560')
+    expect(wrapper.get('.receipt summary').text()).toContain('$0.010560')
+    expect(wrapper.get('.bill-lines tbody').text()).toContain('$0.004960')
+    for (const control of wrapper.findAll('.cost-control input')) {
+      await control.setValue(0)
+    }
+    expect(wrapper.get('.receipt summary').text()).toContain('$0.000000')
+  })
+
+  it('retains independent sample quantities when changing the calculator model', async () => {
+    const wrapper = mountHome()
+    const receipts = wrapper.findAll('.receipt summary')
+    expect(receipts).toHaveLength(3)
+    for (const [index, model] of ['Claude Sonnet', 'GPT', 'Gemini Flash'].entries()) {
+      await wrapper.get('input[value="' + model + '"]').setValue()
+      const total = wrapper.get('.cost-total output').text()
+      expect(receipts[index].text()).toContain(total)
+      await wrapper.get('#qty-generated').setValue(800)
+      expect(receipts[index].text()).toContain(wrapper.get('.cost-total output').text())
+    }
+    for (const model of ['Claude Sonnet', 'GPT', 'Gemini Flash']) {
+      await wrapper.get('input[value="' + model + '"]').setValue()
+      expect((wrapper.get('#qty-generated').element as HTMLInputElement).value).toBe('800')
+    }
+  })
+
+  it('shows a localized gateway placeholder and the Codex protocol', async () => {
+    const wrapper = mountHome({ api_base_url: 'https://gateway.example/custom/v1/' })
+    expect(wrapper.get('.desk-guide').text()).toContain('ANTHROPIC_BASE_URL="home.desk.siteUrl"')
+    await wrapper.get('input[value="Codex"]').setValue()
+    expect(wrapper.get('.desk-guide').text()).toContain('base_url = "home.desk.siteUrl/v1"')
+    expect(wrapper.get('.desk-guide').text()).toContain('responses')
+    expect(wrapper.get('.desk-guide').text()).not.toContain('gateway.example')
+    expect(wrapper.findAll('.faq-list details')).toHaveLength(6)
+    expect(wrapper.findAll('.faq-list details[open]')).toHaveLength(1)
+  })
+
+  it('retains the intended pricing destination when sign-in is required', () => {
+    const wrapper = mountHome({ model_plaza_enabled: true, model_plaza_require_auth: true })
+    expect(wrapper.get('#pricing').getComponent(RouterLinkStub).props('to')).toEqual({
+      path: '/login', query: { redirect: '/model-plaza' },
+    })
+  })
+
+  it('uses configured documentation when the plaza is disabled', () => {
+    const wrapper = mountHome({ model_plaza_enabled: false, doc_url: 'https://docs.example' })
+    expect(wrapper.get('#pricing a').attributes('href')).toBe('https://docs.example/')
+  })
+
   it('switches protocol request examples via accessible tabs', async () => {
     const wrapper = mountHome({ compact_home_enabled: false })
+    await wrapper.get('input[value="api"]').setValue()
     const tabs = wrapper.findAll('[role="tab"]')
 
     expect(tabs).toHaveLength(3)
     expect(tabs[0].attributes('aria-selected')).toBe('true')
-    expect(wrapper.get('figure').text()).toContain('/v1/messages')
+    expect(wrapper.get('#api-example-panel').text()).toContain('/v1/messages')
 
     await tabs[1].trigger('click')
     expect(tabs[1].attributes('aria-selected')).toBe('true')
-    expect(wrapper.get('figure').text()).toContain('/v1/responses')
+    expect(wrapper.get('#api-example-panel').text()).toContain('/v1/responses')
 
     await tabs[2].trigger('click')
     expect(tabs[2].attributes('aria-selected')).toBe('true')
-    expect(wrapper.get('figure').text()).toContain('/v1beta/models/YOUR_MODEL:generateContent')
+    expect(tabs[2].attributes('tabindex')).toBe('0')
+    expect(tabs[0].attributes('tabindex')).toBe('-1')
+    expect(wrapper.get('#api-example-panel').text()).toContain('/v1beta/models/YOUR_MODEL:generateContent')
+    await tabs[2].trigger('keydown', { key: 'ArrowRight' })
+    expect(tabs[0].attributes('aria-selected')).toBe('true')
+    expect(wrapper.get('#api-example-panel').attributes('aria-labelledby')).toBe('protocol-tab-anthropic')
   })
 })

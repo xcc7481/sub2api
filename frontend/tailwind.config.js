@@ -34,7 +34,11 @@ export default {
           'on-action': 'rgb(var(--ui-on-action) / <alpha-value>)',
           selected: 'rgb(var(--ui-selected) / <alpha-value>)',
           control: 'rgb(var(--ui-control) / <alpha-value>)',
-          'control-hover': 'rgb(var(--ui-control-hover) / <alpha-value>)'
+          'control-hover': 'rgb(var(--ui-control-hover) / <alpha-value>)',
+          success: 'rgb(var(--ui-success) / <alpha-value>)',
+          warning: 'rgb(var(--ui-warning) / <alpha-value>)',
+          danger: 'rgb(var(--ui-danger) / <alpha-value>)',
+          'on-status': 'rgb(var(--ui-on-status) / <alpha-value>)'
         },
         // Apple Light Neutrals (Porcelain #F5F5F7 -> Ink #1D1D1F)
         gray: {

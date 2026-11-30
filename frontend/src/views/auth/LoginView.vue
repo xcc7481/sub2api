@@ -1,8 +1,8 @@
 <template>
-  <AuthLayout>
+  <AuthLayout entry-page="login">
     <div class="space-y-6">
       <!-- Title -->
-      <div>
+      <div class="entry-form-heading">
         <h1 class="text-2xl font-semibold tracking-tight text-ui-ink sm:text-[1.75rem]">
           {{ t('auth.welcomeBack') }}
         </h1>
@@ -69,10 +69,8 @@
               <Icon v-else name="eye" size="sm" aria-hidden="true" />
             </button>
           </div>
-          <div class="mt-1.5 flex items-center justify-between">
-            <span></span>
+          <div v-if="passwordResetEnabled && !backendModeEnabled" class="mt-1.5 flex items-center justify-end">
             <router-link
-              v-if="passwordResetEnabled && !backendModeEnabled"
               to="/forgot-password"
               class="text-xs font-medium text-ui-action transition-colors hover:text-ui-action-hover"
             >
@@ -149,11 +147,11 @@
 
         <div v-if="showPasskeyLogin || showOAuthLogin" class="space-y-3 pt-1">
           <div class="flex items-center gap-3">
-            <div class="h-px flex-1 bg-gray-200 dark:bg-dark-700"></div>
-            <span class="text-xs text-gray-500 dark:text-dark-400">
+            <div class="h-px flex-1 bg-ui-line"></div>
+            <span class="text-xs text-ui-subdued">
               {{ t('auth.oauthOrContinue') }}
             </span>
-            <div class="h-px flex-1 bg-gray-200 dark:bg-dark-700"></div>
+            <div class="h-px flex-1 bg-ui-line"></div>
           </div>
 
           <button
@@ -206,11 +204,11 @@
 
     <!-- Footer -->
     <template v-if="!backendModeEnabled && publicSettingsLoaded && registrationEnabled" #footer>
-      <p class="text-gray-500 dark:text-dark-400">
+      <p class="text-ui-subdued">
         {{ t('auth.dontHaveAccount') }}
         <router-link
           to="/register"
-          class="font-medium text-primary-600 transition-colors hover:text-primary-500 dark:text-primary-400 dark:hover:text-primary-300"
+          class="font-medium text-ui-action transition-colors hover:text-ui-action-hover"
         >
           {{ t('auth.signUp') }}
         </router-link>
@@ -259,6 +257,7 @@ import type {
 } from '@/types'
 import { extractI18nErrorMessage } from '@/utils/apiError'
 import { clearAllAffiliateReferralCodes } from '@/utils/oauthAffiliate'
+import { resolveDashboardPath } from '@/router/setupRedirect'
 
 const { t } = useI18n()
 const LOGIN_AGREEMENT_STORAGE_KEY = 'sub2api_login_agreement_consent'
@@ -562,6 +561,16 @@ function validateForm(): boolean {
 
 // ==================== Form Handlers ====================
 
+function redirectAfterLogin() {
+  const redirect = router.currentRoute.value.query.redirect
+  const isInternalPath =
+    typeof redirect === 'string' &&
+    redirect.startsWith('/') &&
+    !redirect.startsWith('//') &&
+    !/[\\\t\r\n]/.test(redirect)
+  return router.push(isInternalPath ? redirect : resolveDashboardPath(authStore.isAdmin))
+}
+
 async function handleLogin(): Promise<void> {
   // Clear previous error
   errorMessage.value = ''
@@ -604,9 +613,7 @@ async function handleLogin(): Promise<void> {
     clearAllAffiliateReferralCodes()
     appStore.showSuccess(t('auth.loginSuccess'))
 
-    // Redirect to dashboard or intended route
-    const redirectTo = (router.currentRoute.value.query.redirect as string) || '/dashboard'
-    await router.push(redirectTo)
+    await redirectAfterLogin()
   } catch (error: unknown) {
     errorMessage.value = extractI18nErrorMessage(error, t, 'auth.errors', t('auth.loginFailed'))
 
@@ -644,8 +651,7 @@ async function handlePasskeyLogin(): Promise<void> {
     await authStore.loginWithPasskey(proof)
     clearAllAffiliateReferralCodes()
     appStore.showSuccess(t('auth.loginSuccess'))
-    const redirectTo = (router.currentRoute.value.query.redirect as string) || '/dashboard'
-    await router.push(redirectTo)
+    await redirectAfterLogin()
   } catch (error: unknown) {
     const fallback = error instanceof DOMException && error.name === 'NotAllowedError'
       ? t('auth.passkeyCancelled')
@@ -710,9 +716,7 @@ async function handle2FAVerify(code: string): Promise<void> {
     clearAllAffiliateReferralCodes()
     appStore.showSuccess(t('auth.loginSuccess'))
 
-    // Redirect to dashboard or intended route
-    const redirectTo = (router.currentRoute.value.query.redirect as string) || '/dashboard'
-    await router.push(redirectTo)
+    await redirectAfterLogin()
   } catch (error: unknown) {
     const err = error as { message?: string; response?: { data?: { message?: string } } }
     const message = err.response?.data?.message || err.message || t('profile.totp.loginFailed')

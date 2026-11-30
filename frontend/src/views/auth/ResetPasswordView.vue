@@ -1,5 +1,5 @@
 <template>
-  <AuthLayout>
+  <AuthLayout entry-page="account">
     <div class="space-y-6">
       <!-- Title -->
       <div>
@@ -130,7 +130,7 @@
           </label>
           <div class="relative">
             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Icon name="lock" size="md" class="text-gray-400 dark:text-dark-500" />
+              <Icon name="lock" size="sm" class="text-ui-subdued" aria-hidden="true" />
             </div>
             <input
               id="confirmPassword"
@@ -139,17 +139,19 @@
               required
               autocomplete="new-password"
               :disabled="isLoading"
-              class="input pl-11 pr-11"
+              class="input min-h-11 pl-10 pr-11"
               :class="{ 'input-error': errors.confirmPassword }"
+              :aria-invalid="Boolean(errors.confirmPassword)"
               :placeholder="t('auth.confirmPasswordPlaceholder')"
             />
             <button
               type="button"
               @click="showConfirmPassword = !showConfirmPassword"
-              class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 transition-colors hover:text-gray-600 dark:hover:text-dark-300"
+              :aria-label="t(showConfirmPassword ? 'auth.hidePassword' : 'auth.showPassword')"
+              class="absolute inset-y-0 right-0 flex min-w-11 items-center justify-center rounded-lg text-ui-subdued transition-colors hover:text-ui-ink"
             >
-              <Icon v-if="showConfirmPassword" name="eyeOff" size="md" />
-              <Icon v-else name="eye" size="md" />
+              <Icon v-if="showConfirmPassword" name="eyeOff" size="sm" aria-hidden="true" />
+              <Icon v-else name="eye" size="sm" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -158,7 +160,7 @@
         <button
           type="submit"
           :disabled="isLoading"
-          class="btn btn-primary w-full"
+          class="btn btn-primary min-h-11 w-full"
         >
           <svg
             v-if="isLoading"
@@ -188,11 +190,11 @@
 
     <!-- Footer -->
     <template #footer>
-      <p class="text-gray-500 dark:text-dark-400">
+      <p class="text-ui-subdued">
         {{ t('auth.rememberedPassword') }}
         <router-link
           to="/login"
-          class="font-medium text-primary-600 transition-colors hover:text-primary-500 dark:text-primary-400 dark:hover:text-primary-300"
+          class="font-medium text-ui-action transition-colors hover:text-ui-action-hover"
         >
           {{ t('auth.signIn') }}
         </router-link>

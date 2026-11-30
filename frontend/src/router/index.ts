@@ -11,7 +11,7 @@ import { useAdminComplianceStore } from '@/stores/adminCompliance'
 import { useNavigationLoadingState } from '@/composables/useNavigationLoading'
 import { useRoutePrefetch } from '@/composables/useRoutePrefetch'
 import { getSetupStatus } from '@/api/setup'
-import { resolveCompletedSetupRedirectPath } from './setupRedirect'
+import { resolveCompletedSetupRedirectPath, resolveDashboardPath } from './setupRedirect'
 import { resolveRouteDocumentTitle } from './title'
 
 /**
@@ -755,10 +755,17 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
-  scrollBehavior(_to, _from, savedPosition) {
+  scrollBehavior(to, _from, savedPosition) {
     // Scroll to saved position when using browser back/forward
     if (savedPosition) {
       return savedPosition
+    }
+    if (
+      to.name === 'Home' &&
+      /^#(tools|how-it-works|pricing|usage|api-examples|quickstart|features|protocols|comparison)$/.test(to.hash)
+    ) {
+      return { el: to.hash, top: document.querySelector('.entry-header')?.clientHeight || 0,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }
     }
     // Scroll to top for new routes
     return { top: 0 }
@@ -850,7 +857,7 @@ router.beforeEach(async (to, _from, next) => {
         return
       }
       // Admin users go to admin dashboard, regular users go to user dashboard
-      next(authStore.isAdmin ? '/admin/dashboard' : '/dashboard')
+      next(resolveDashboardPath(authStore.isAdmin))
       return
     }
     // Model Plaza:公开路由但受「启用开关 + 可选强制登录」双重控制(后端同口径 fail-closed)

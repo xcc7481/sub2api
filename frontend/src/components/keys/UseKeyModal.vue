@@ -240,6 +240,7 @@
 </template>
 
 <script setup lang="ts">
+import { gatewayBaseRoot } from '@/utils/gatewayBaseRoot'
 import { ref, shallowRef, computed, h, watch, onBeforeUnmount, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { saveAs } from 'file-saver'
@@ -324,8 +325,7 @@ const defaultModels: Record<Exclude<GroupPlatform, 'typesafe'>, string> = {
 // A null entry records an attempted request without a usable catalog.
 const catalogs = ref<Partial<Record<string, ModelCatalog | null>>>({})
 const catalogControllers = new Map<string, AbortController>()
-const baseRoot = computed(() => (props.baseUrl.trim() || window.location.origin)
-  .replace(/\/+$/, '').replace(/\/v1(?:beta)?$/i, ''))
+const baseRoot = computed(() => gatewayBaseRoot(props.baseUrl))
 const apiBase = computed(() => baseRoot.value + '/v1')
 const geminiBase = computed(() => baseRoot.value + (props.platform === 'antigravity' ? '/antigravity' : '') + '/v1beta')
 const codexRequest = computed<CatalogRequest>(() => ({ kind: 'codex', base: apiBase.value }))

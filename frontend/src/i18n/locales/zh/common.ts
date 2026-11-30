@@ -190,6 +190,7 @@ export default {
     promoCodes: '优惠码',
     settings: '系统设置',
     myAccount: '我的账户',
+    administration: '管理',
     lightMode: '浅色模式',
     darkMode: '深色模式',
     collapse: '收起',
@@ -219,6 +220,8 @@ export default {
 
   // Auth
   auth: {
+    setupExample: '接入配置示例',
+    responseExample: '请求回执示例',
     welcomeBack: '欢迎回来',
     signInToAccount: '登录您的账户以继续',
     signIn: '登录',

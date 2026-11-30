@@ -313,7 +313,7 @@
                 <Icon name="sparkles" size="md" :stroke-width="2" />
               </span>
               <span class="min-w-0 flex-1">
-                <span class="block text-sm font-medium text-gray-900 dark:text-white">
+                <span class="block text-sm font-medium text-ui-ink">
                   {{ t('admin.dashboard.batchImage') }}
                 </span>
                 <span class="block text-xs text-gray-500 dark:text-gray-400">
@@ -331,7 +331,7 @@
                 <Icon name="grid" size="md" :stroke-width="2" />
               </span>
               <span class="min-w-0 flex-1">
-                <span class="block text-sm font-medium text-gray-900 dark:text-white">
+                <span class="block text-sm font-medium text-ui-ink">
                   {{ t('admin.dashboard.groupPricing') }}
                 </span>
                 <span class="block text-xs text-gray-500 dark:text-gray-400">
@@ -349,7 +349,7 @@
 </template>
 
 <script setup lang="ts">
-import { useMutationObserver, usePreferredReducedMotion } from '@vueuse/core'
+import { usePreferredReducedMotion } from '@vueuse/core'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -357,6 +357,7 @@ import { useAppStore } from '@/stores/app'
 
 const { t } = useI18n()
 import { adminAPI } from '@/api/admin'
+import { useEditorialChartPalette } from '@/utils/chartTheme'
 import type {
   DashboardStats,
   TrendDataPoint,
@@ -448,17 +449,10 @@ const granularityOptions = computed(() => [
   { value: 'hour', label: t('admin.dashboard.hour') }
 ])
 
-// Dark mode detection
-const themeRoot = document.documentElement
-const isDarkMode = ref(themeRoot.classList.contains('dark'))
-useMutationObserver(themeRoot, () => {
-  isDarkMode.value = themeRoot.classList.contains('dark')
-}, { attributes: true, attributeFilter: ['class'] })
-
-// Chart colors
+const palette = useEditorialChartPalette()
 const chartColors = computed(() => ({
-  text: isDarkMode.value ? '#e5e7eb' : '#374151',
-  grid: isDarkMode.value ? '#374151' : '#e5e7eb'
+  text: palette.value.mutedText,
+  grid: palette.value.grid
 }))
 
 // Line chart options (for user trend chart)
@@ -556,20 +550,7 @@ const userTrendChartData = computed(() => {
   })
 
   const sortedDates = Array.from(allDates).sort()
-  const colors = [
-    '#3b82f6',
-    '#10b981',
-    '#f59e0b',
-    '#ef4444',
-    '#8b5cf6',
-    '#ec4899',
-    '#14b8a6',
-    '#f97316',
-    '#6366f1',
-    '#84cc16',
-    '#06b6d4',
-    '#a855f7'
-  ]
+  const colors = palette.value.series
 
   const datasets = Array.from(userGroups.values()).map((group, idx) => ({
     label: group.name,

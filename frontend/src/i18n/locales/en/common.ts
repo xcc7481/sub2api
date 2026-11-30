@@ -190,6 +190,7 @@ export default {
     promoCodes: 'Promo Codes',
     settings: 'Settings',
     myAccount: 'My Account',
+    administration: 'Administration',
     lightMode: 'Light Mode',
     darkMode: 'Dark Mode',
     collapse: 'Collapse',
@@ -219,6 +220,8 @@ export default {
 
   // Auth
   auth: {
+    setupExample: 'Connection setup example',
+    responseExample: 'Response example',
     welcomeBack: 'Welcome Back',
     signInToAccount: 'Sign in to your account to continue',
     signIn: 'Sign In',

@@ -1,13 +1,15 @@
 <template>
   <div class="table-page-layout" :class="{ 'mobile-mode': isMobile }">
-    <!-- 固定区域：操作按钮 -->
-    <div v-if="$slots.actions" class="layout-section-fixed">
-      <slot name="actions" />
-    </div>
-
-    <!-- 固定区域：搜索和过滤器 -->
-    <div v-if="$slots.filters" class="layout-section-fixed">
-      <slot name="filters" />
+    <!-- 固定区域：筛选和主操作 -->
+    <div v-if="$slots.filters || $slots.actions" class="layout-section-fixed">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div v-if="$slots.filters" class="min-w-0 flex-1">
+          <slot name="filters" />
+        </div>
+        <div v-if="$slots.actions" class="shrink-0">
+          <slot name="actions" />
+        </div>
+      </div>
     </div>
 
     <!-- 滚动区域：表格 -->
@@ -84,7 +86,7 @@ onUnmounted(() => {
 }
 
 .table-scroll-container :deep(th) {
-  @apply border-b border-ui-line px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.04em] text-ui-subdued;
+  @apply sticky top-0 z-10 border-b border-ui-line bg-ui-muted px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.04em] text-ui-subdued;
 }
 
 .table-scroll-container :deep(td) {

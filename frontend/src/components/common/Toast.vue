@@ -17,12 +17,12 @@
           v-for="toast in toasts"
           :key="toast.id"
           :class="[
-            'pointer-events-auto min-w-[300px] max-w-md overflow-hidden rounded-xl border border-ui-line border-l-4 bg-ui-elevated',
+            'pointer-events-auto min-w-[300px] max-w-md overflow-hidden rounded-xl border bg-ui-elevated/95 backdrop-blur-xl backdrop-saturate-150',
             getBorderColor(toast.type)
           ]"
           style="box-shadow: var(--ui-shadow-popover)"
         >
-          <div class="p-3.5 sm:p-4">
+          <div :class="['p-3.5 sm:p-4', getTintColor(toast.type)]">
             <div class="flex items-start gap-3">
               <div class="mt-0.5 flex-shrink-0">
                 <Icon
@@ -94,9 +94,9 @@ const getToastIconName = (type: string): 'checkCircle' | 'xCircle' | 'exclamatio
 
 const getIconColor = (type: string): string => {
   const colors: Record<string, string> = {
-    success: 'text-emerald-700 dark:text-emerald-400',
-    error: 'text-red-700 dark:text-red-400',
-    warning: 'text-amber-700 dark:text-amber-400',
+    success: 'text-ui-success',
+    error: 'text-ui-danger',
+    warning: 'text-ui-warning',
     info: 'text-ui-action'
   }
   return colors[type] || colors.info
@@ -104,19 +104,29 @@ const getIconColor = (type: string): string => {
 
 const getBorderColor = (type: string): string => {
   const colors: Record<string, string> = {
-    success: 'border-l-emerald-600 dark:border-l-emerald-400',
-    error: 'border-l-red-600 dark:border-l-red-400',
-    warning: 'border-l-amber-600 dark:border-l-amber-400',
-    info: 'border-l-ui-action'
+    success: 'border-ui-success/35',
+    error: 'border-ui-danger/35',
+    warning: 'border-ui-warning/35',
+    info: 'border-ui-action/35'
+  }
+  return colors[type] || colors.info
+}
+
+const getTintColor = (type: string): string => {
+  const colors: Record<string, string> = {
+    success: 'bg-ui-success/[0.06]',
+    error: 'bg-ui-danger/[0.06]',
+    warning: 'bg-ui-warning/[0.06]',
+    info: 'bg-ui-action/[0.05]'
   }
   return colors[type] || colors.info
 }
 
 const getProgressBarColor = (type: string): string => {
   const colors: Record<string, string> = {
-    success: 'bg-emerald-600 dark:bg-emerald-400',
-    error: 'bg-red-600 dark:bg-red-400',
-    warning: 'bg-amber-600 dark:bg-amber-400',
+    success: 'bg-ui-success',
+    error: 'bg-ui-danger',
+    warning: 'bg-ui-warning',
     info: 'bg-ui-action'
   }
   return colors[type] || colors.info

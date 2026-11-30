@@ -1,5 +1,5 @@
 <template>
-  <AuthLayout>
+  <AuthLayout entry-page="account">
     <div class="space-y-6">
       <!-- Title -->
       <div>
@@ -110,7 +110,7 @@
         <button
           type="submit"
           :disabled="isLoading || !verifyCode || (pendingOAuthCreateTurnstileRequired && !createAccountTurnstileToken)"
-          class="btn btn-primary w-full"
+          class="btn btn-primary min-h-11 w-full"
         >
           <svg
             v-if="isLoading"
@@ -142,7 +142,7 @@
             v-if="countdown > 0"
             type="button"
             disabled
-            class="cursor-not-allowed text-sm text-gray-400 dark:text-dark-500"
+            class="cursor-not-allowed text-sm text-ui-subdued opacity-70"
           >
             {{ t('auth.resendCountdown', { countdown }) }}
           </button>
@@ -153,7 +153,7 @@
             :disabled="
               isSendingCode || (turnstileEnabled && showResendTurnstile && !resendTurnstileToken)
             "
-            class="text-sm text-primary-600 transition-colors hover:text-primary-500 disabled:cursor-not-allowed disabled:opacity-50 dark:text-primary-400 dark:hover:text-primary-300"
+            class="text-sm font-medium text-ui-action transition-colors hover:text-ui-action-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span v-if="isSendingCode">{{ t('auth.sendingCode') }}</span>
             <span v-else-if="captchaEnabled && !showResendTurnstile">
@@ -168,10 +168,11 @@
     <!-- Footer -->
     <template #footer>
       <button
+        type="button"
         @click="handleBack"
-        class="flex items-center gap-2 text-gray-500 transition-colors hover:text-gray-700 dark:text-dark-400 dark:hover:text-gray-300"
+        class="inline-flex items-center gap-2 text-sm text-ui-subdued transition-colors hover:text-ui-ink"
       >
-        <Icon name="arrowLeft" size="sm" />
+        <Icon name="arrowLeft" size="sm" aria-hidden="true" />
         {{ t('auth.backToRegistration') }}
       </button>
     </template>
