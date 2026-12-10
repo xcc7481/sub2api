@@ -319,7 +319,8 @@ const defaultModels: Record<Exclude<GroupPlatform, 'typesafe'>, string> = {
   minimax: 'MiniMax-M3',
   opencode_go: 'glm-5.3',
   command_code: 'deepseek/deepseek-v4-flash',
-  cline: 'deepseek/deepseek-v4-flash'
+  cline: 'deepseek/deepseek-v4-flash',
+  ollama_cloud: 'gpt-oss:120b'
 }
 
 // A null entry records an attempted request without a usable catalog.
@@ -1034,6 +1035,9 @@ model = "${escapeTomlBasicString(model)}"
 review_model = "${escapeTomlBasicString(model)}"
 web_search = "live"
 ${reasoningEffortLine}${codexLocalCatalogToml.value}
+[sandbox_workspace_write]
+network_access = true
+
 [model_providers.OpenAI]
 name = "OpenAI"
 base_url = "${baseUrl}"
@@ -1314,6 +1318,7 @@ function generateRoutedCodexFiles(
     typesafe: 'TypeSafe / Jev',
     command_code: 'Command Code',
     cline: 'Cline',
+    ollama_cloud: 'Ollama Cloud',
     composite: 'Composite'
   }
   const label = labels[platform]
@@ -1360,6 +1365,9 @@ model = "${escapeTomlBasicString(model)}"
 review_model = "${escapeTomlBasicString(model)}"
 web_search = "live"
 ${reasoningEffortLine}${codexLocalCatalogToml.value}
+[sandbox_workspace_write]
+network_access = true
+
 [model_providers.OpenAI]
 name = "OpenAI"
 base_url = "${baseUrl}"
